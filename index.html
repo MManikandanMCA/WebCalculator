@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculator</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Style  -->
+    <style>
+        body {
+            background-color: #dfd6d6;
+        }
+
+        .calculator {
+            background-color: #c9c6c6;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+        }
+
+        .btn {
+            width: 70px;
+            height: 60px;
+            font-size: 22px;
+            color: #ffffff;
+            background-color: #4e4e4e;
+            border: none;
+        }
+
+        #display {
+            height: 60px;
+            font-size: 24px;
+            text-align: right;
+            padding-right: 10px;
+            background-color: #000;
+            color: lime;
+            border: none;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Create on empty container -->
+    <div id="calculator-container" class="container mt-5"></div>
+    <!-- JS -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => { //Waits until the page is fully loaded before running the script.
+            const container = document.getElementById("calculator-container"); //select the div
+            //create a div
+            const calc = document.createElement("div");
+            calc.className = "calculator card mx-auto p-4";
+            calc.style.maxWidth = "400px";
+
+            // Display input field
+            const display = document.createElement("input");
+            display.type = "text";
+            display.readOnly = true;
+            display.id = "display";
+            display.className = "form-control mb-3";
+            //add display input to the calculator-container
+            calc.appendChild(display);
+
+            const memoryDisplay = document.createElement("div");
+            memoryDisplay.id = "memory-display";
+            memoryDisplay.className = "text-end text-muted mb-2";
+            memoryDisplay.textContent = "Memory: 0";
+            calc.appendChild(memoryDisplay);
+
+
+            // Button create using multi dimensional array
+            const buttons = [
+                ['7', '8', '9', '/'],
+                ['4', '5', '6', '*'],
+                ['1', '2', '3', '-'],
+                ['0', '.', '=', '+'],
+                ['C', 'M+', 'M-', 'MC']
+            ];
+            //loops through each row of button
+            buttons.forEach(row => {
+                const rowDiv = document.createElement("div"); //create a div
+                rowDiv.className = "d-flex justify-content-between mb-2"; //add a class name
+                //create each button using loop
+                row.forEach(char => {
+                    const btn = document.createElement("button");
+                    btn.className = "btn btn-primary";
+                    btn.textContent = char;
+                    btn.onclick = () => handleButtonClick(char);
+                    rowDiv.appendChild(btn);
+                });
+
+                calc.appendChild(rowDiv);  //add each row of button
+            });
+
+            container.appendChild(calc); //all button update
+        });
+
+        let operator = ""; //stores the current expression (3+4*2)
+
+        function handleButtonClick(value) {  //runs when any button clicked
+            const display = document.getElementById("display");  //get the display element
+
+            if (value === 'C') { //if c is clicked clear the current expressions
+                operator = '';
+            } else if (value === "=") {
+                try {
+                    operator = eval(operator).toString();  //eval() to calculate the expression
+                } catch {
+                    operator = "Error";
+                }
+            } else if (['M+', 'M-', 'MC'].includes(value)) {  //if M is clicked call handleMemory()
+                handleMemory(value);
+                return;
+            } else {
+                operator += value;  //add the value
+            }
+
+            display.value = operator;  //update the display with the result
+        }
+
+        function handleMemory(action) {
+            let current = parseFloat(operator) || 0;  //get the current number for display
+            let stored = parseFloat(localStorage.getItem('memory') || '0');  //get stored memory from local storage
+            switch (action) {
+                case 'M+':
+                    localStorage.setItem('memory', stored + current); //add current to memory
+                    break;
+                case 'M-':
+                    localStorage.setItem('memory', stored - current); //subract current from memory
+                    break;
+                case 'MC':
+                    localStorage.removeItem('memory'); //clear memory
+                    break;
+            }
+            //show memory in console
+            console.log("memory : ", localStorage.getItem('memory'));
+            // Update memory display
+            const memoryDisplay = document.getElementById("memory-display");
+            memoryDisplay.textContent = "Memory: " + (localStorage.getItem('memory') || 0);
+        }
+
+        //Block non-numeric key input
+        // document.addEventListener('keydown', (e) => {
+        //     const allowed = "0123456789/*-+.=EnterBackspace";
+        //     if (!allowed.includes(e.key) && !e.ctrlKey && !e.metaKey) {
+        //         alert("Only numbers are allowed");
+        //         e.preventDefault();
+        //     }
+        // });
+    </script>
+</body>
+
+</html>
